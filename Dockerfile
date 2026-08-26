@@ -6,17 +6,26 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xvfb \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
+# Create a non-root user
+RUN useradd -m -u 1000 appuser
+
+WORKDIR /home/appuser/app
 
 # Install Python deps
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --user -r requirements.txt
 
 # Copy all code
-COPY . /app/
+COPY . /home/appuser/app/
 
-RUN chmod +x /app/start.sh
+# Ensure correct permissions
+RUN chown -R appuser:appuser /home/appuser
+
+USER appuser
+ENV PATH="/home/appuser/.local/bin:${PATH}"
+
+RUN chmod +x /home/appuser/app/start.sh
 
 EXPOSE 8080
 
-CMD ["/app/start.sh"]
+CMD ["/home/appuser/app/start.sh"]
