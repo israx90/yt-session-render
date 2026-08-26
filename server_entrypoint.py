@@ -3,9 +3,8 @@ import asyncio
 import logging
 sys.path.insert(0, '/app')
 
-# Use our patched extractor (with no_sandbox=True)
-from extractor import PotokenExtractor
-from server import PotokenServer
+from potoken_generator.extractor import PotokenExtractor
+from potoken_generator.server import PotokenServer
 
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s [%(name)s] %(levelname)s %(message)s')
