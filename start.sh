@@ -1,7 +1,12 @@
 #!/bin/bash
+
+# Clean up any leftover lock files from previous runs
+rm -f /tmp/.X99-lock
+
 echo "Starting Xvfb virtual display..."
 Xvfb :99 -screen 0 1280x720x24 -nolisten tcp &
 sleep 2
+
 export DISPLAY=:99
 
 # Check if Xvfb is running
