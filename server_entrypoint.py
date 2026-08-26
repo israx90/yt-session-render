@@ -1,6 +1,7 @@
 import sys
 import asyncio
 import logging
+from pathlib import Path
 sys.path.insert(0, '/app')
 
 from potoken_generator.extractor import PotokenExtractor
@@ -20,7 +21,14 @@ def args_parse():
 
 async def run(args):
     loop = asyncio.get_running_loop()
-    extractor = PotokenExtractor(loop, update_interval=args.update_interval)
+    # Explicitly specify /usr/bin/chromium as the browser path
+    chromium_path = Path('/usr/bin/chromium')
+    if not chromium_path.exists():
+        chromium_path = Path('/usr/bin/chromium-browser')
+        
+    logging.info(f"Using Chromium path: {chromium_path}")
+    
+    extractor = PotokenExtractor(loop, update_interval=args.update_interval, browser_path=chromium_path)
     await extractor.run_once()
     extractor_task = loop.create_task(extractor.run())
     server = PotokenServer(extractor, port=args.port, bind_address=args.bind_address)
